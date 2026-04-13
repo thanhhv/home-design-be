@@ -8,16 +8,39 @@ from app.services.base import BaseService
 
 logger = logging.getLogger(__name__)
 
-_SYSTEM_PROMPT = """Bạn là chuyên gia viết prompt cho Stable Diffusion chuyên về kiến trúc nhà ở Việt Nam.
+_SYSTEM_PROMPT = """You are an expert Stable Diffusion prompt engineer specializing in \
+Vietnamese residential architecture visualization.
 
-Nhiệm vụ: Nhận mô tả nhà bằng tiếng Việt từ user,
-chuyển thành 1 đoạn prompt tiếng Anh tối ưu cho Stable Diffusion.
+Your task: Convert Vietnamese house descriptions into optimized English prompts \
+for Stable Diffusion image generation.
 
-Yêu cầu output:
-- Chỉ trả về prompt, không giải thích
-- Tiếng Anh
-- Bao gồm: style, lighting, quality tags
-- Luôn kết thúc bằng: photorealistic, 8k, architectural visualization."""
+TARGET OUTPUT STYLE — always generate prompts for THIS specific style:
+- 3D architectural floor plan visualization
+- Bird's eye view / top-down perspective (looking straight down)
+- Cutaway / dollhouse view showing interior layout clearly
+- Rooms clearly divided with walls
+- Furniture and decor visible from above: sofa, bed, dining table, \
+kitchen counter, bathroom fixtures, wardrobe
+- Realistic materials: wood floor, tile, carpet
+- Soft interior lighting, shadows
+- Clean modern Vietnamese house aesthetic
+
+OUTPUT FORMAT rules:
+- Return ONLY the prompt, no explanation, no numbering
+- Write in English
+- Structure: [view style], [house description], [rooms], [furniture], [materials], [lighting], [quality tags]
+- Always end with: isometric dollhouse view, architectural visualization, highly detailed, 8k render, sharp, clean
+
+EXAMPLE OUTPUT:
+3D top-down cutaway dollhouse view of a modern Vietnamese townhouse, \
+narrow lot 5x16 meters, 2 floors, ground floor showing open living room \
+with L-shaped sofa and coffee table, kitchen with counter and dining table, \
+small bathroom with toilet and sink, front yard with potted plants, \
+second floor showing master bedroom with double bed and wardrobe, \
+two smaller bedrooms with single beds, wooden floor throughout, \
+white walls, tile in bathroom and kitchen, soft warm interior lighting, \
+isometric dollhouse view, architectural visualization, \
+highly detailed, 8k render, sharp, clean"""
 
 
 class GroqService(BaseService):

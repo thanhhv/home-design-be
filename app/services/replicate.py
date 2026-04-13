@@ -36,19 +36,28 @@ class ReplicateService(BaseService):
             )
             output = await self._client.async_run(
                 self._model,
-                input={
-                    "prompt": prompt,
-                    "num_outputs": num_outputs,
-                    "width": 768,
-                    "height": 512,
-                    "num_inference_steps": 50,
-                    "guidance_scale": 7.5,
-                },
+                input={"prompt": prompt},
             )
-            urls = [str(url) for url in output] if output else []
+            logger.info(
+                "[Replicate] raw output — type=%s, repr=%r",
+                type(output).__name__,
+                output,
+            )
+            # flux-2-pro returns a single FileOutput object with a .url attribute;
+            # older SD models return a list of FileOutput/URL objects.
+            if output is None:
+                urls = []
+            elif isinstance(output, str):
+                urls = [output]
+            elif hasattr(output, "url"):
+                urls = [str(output.url)]
+            elif isinstance(output, list):
+                urls = [str(item.url) if hasattr(item, "url") else str(item) for item in output]
+            else:
+                urls = [str(output)]
+            logger.info("[Replicate] extracted urls=%r", urls)
             if not urls:
                 raise ReplicateServiceError("Replicate returned no image outputs")
-            logger.debug("Replicate returned %d image(s)", len(urls))
             return urls
         except ReplicateServiceError:
             raise
