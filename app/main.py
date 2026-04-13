@@ -9,7 +9,7 @@ from app.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import setup_logging
 from app.schemas.design import HealthResponse
-from app.services.gemini import GeminiService
+from app.services.groq import GroqService
 from app.services.replicate import ReplicateService
 
 settings = get_settings()
@@ -20,7 +20,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     setup_logging(debug=settings.debug)
 
     # Instantiate services once and attach to app state for zero-cost DI
-    app.state.gemini = GeminiService(settings)
+    app.state.groq = GroqService(settings)
     app.state.replicate = ReplicateService(settings)
 
     yield

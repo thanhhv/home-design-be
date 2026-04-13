@@ -1,6 +1,6 @@
 # Home Design AI — Backend
 
-A stateless FastAPI backend that accepts Vietnamese house design descriptions, uses **Google Gemini** to generate an optimized Stable Diffusion prompt, then calls **Replicate** to produce house images.
+A stateless FastAPI backend that accepts Vietnamese house design descriptions, uses **Groq** to generate an optimized Stable Diffusion prompt, then calls **Replicate** to produce house images.
 
 ---
 
@@ -13,7 +13,7 @@ Client
   ▼
 FastAPI (port 3010)
   │
-  ├─► GeminiService  ──► Google Gemini API  (Vietnamese → SD prompt)
+  ├─► GroqService    ──► Groq API            (Vietnamese → SD prompt)
   │
   └─► ReplicateService ► Replicate API      (SD prompt → image URLs)
 ```
@@ -36,7 +36,7 @@ home-design-be/
 │   │   └── design.py              # Request / response models (Pydantic v2)
 │   ├── services/
 │   │   ├── base.py                # Abstract BaseService
-│   │   ├── gemini.py              # GeminiService
+│   │   ├── groq.py                # GroqService
 │   │   └── replicate.py          # ReplicateService
 │   └── core/
 │       ├── exceptions.py          # Custom exceptions + global handlers
@@ -53,7 +53,7 @@ home-design-be/
 ## Requirements
 
 - Python 3.11+
-- A [Google Gemini API key](https://aistudio.google.com/app/apikey)
+- A [Groq API key](https://console.groq.com/keys)
 - A [Replicate API token](https://replicate.com/account/api-tokens)
 
 ---
@@ -74,7 +74,7 @@ make install
 
 # 4. Configure environment variables
 cp .env.example .env
-# Edit .env and fill in GEMINI_API_KEY and REPLICATE_API_TOKEN
+# Edit .env and fill in GROQ_API_KEY and REPLICATE_API_TOKEN
 ```
 
 ---
@@ -137,7 +137,7 @@ Generates house design images from a Vietnamese description.
 | Status | Code | Cause |
 |---|---|---|
 | `422` | — | Invalid request body (Pydantic validation) |
-| `502` | `GEMINI_ERROR` | Gemini API unreachable or returned empty result |
+| `502` | `GROQ_ERROR` | Groq API unreachable or returned empty result |
 | `502` | `REPLICATE_ERROR` | Replicate API unreachable or returned no images |
 | `500` | `INTERNAL_ERROR` | Unexpected server error |
 
@@ -174,9 +174,9 @@ make test
 
 | Variable | Required | Default | Description |
 |---|---|---|---|
-| `GEMINI_API_KEY` | Yes | — | Google Gemini API key |
-| `GEMINI_MODEL` | No | `gemini-1.5-flash` | Gemini model name |
-| `GEMINI_TIMEOUT` | No | `30.0` | Gemini request timeout (seconds) |
+| `GROQ_API_KEY` | Yes | — | Groq API key |
+| `GROQ_MODEL` | No | `llama-3.3-70b-versatile` | Groq model name |
+| `GROQ_TIMEOUT` | No | `30.0` | Groq request timeout (seconds) |
 | `REPLICATE_API_TOKEN` | Yes | — | Replicate API token |
 | `REPLICATE_MODEL` | No | `stability-ai/stable-diffusion:db21e45d...` | Replicate model version |
 | `REPLICATE_TIMEOUT` | No | `120.0` | Replicate request timeout (seconds) |

@@ -16,10 +16,10 @@ class Settings(BaseSettings):
     debug: bool = False
     port: int = 3010
 
-    # Google Gemini
-    gemini_api_key: str
-    gemini_model: str = "gemini-1.5-flash"
-    gemini_timeout: float = 30.0
+    # Groq
+    groq_api_key: str
+    groq_model: str = "llama-3.3-70b-versatile"
+    groq_timeout: float = 30.0
 
     # Replicate
     replicate_api_token: str

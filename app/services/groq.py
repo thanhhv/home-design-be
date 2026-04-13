@@ -1,9 +1,9 @@
 import logging
 
-import google.generativeai as genai
+from groq import AsyncGroq
 
 from app.config import Settings
-from app.core.exceptions import GeminiServiceError
+from app.core.exceptions import GroqServiceError
 from app.services.base import BaseService
 
 logger = logging.getLogger(__name__)
@@ -20,14 +20,11 @@ Yêu cầu output:
 - Luôn kết thúc bằng: photorealistic, 8k, architectural visualization."""
 
 
-class GeminiService(BaseService):
+class GroqService(BaseService):
     def __init__(self, settings: Settings) -> None:
-        genai.configure(api_key=settings.gemini_api_key)
-        self._model = genai.GenerativeModel(
-            model_name=settings.gemini_model,
-            system_instruction=_SYSTEM_PROMPT,
-        )
-        self._timeout = settings.gemini_timeout
+        self._client = AsyncGroq(api_key=settings.groq_api_key)
+        self._model = settings.groq_model
+        self._timeout = settings.groq_timeout
 
     async def generate_sd_prompt(self, description: str) -> str:
         """Transform a Vietnamese house description into an optimized Stable Diffusion prompt.
@@ -39,23 +36,29 @@ class GeminiService(BaseService):
             An English Stable Diffusion prompt string.
 
         Raises:
-            GeminiServiceError: If the API call fails or returns an empty response.
+            GroqServiceError: If the API call fails or returns an empty response.
         """
         try:
-            logger.debug("Sending description to Gemini (len=%d)", len(description))
-            response = await self._model.generate_content_async(
-                description,
-                request_options={"timeout": self._timeout},
+            logger.debug("Sending description to Groq (len=%d)", len(description))
+            response = await self._client.chat.completions.create(
+                model=self._model,
+                messages=[
+                    {"role": "system", "content": _SYSTEM_PROMPT},
+                    {"role": "user", "content": description},
+                ],
+                temperature=0.7,
+                timeout=self._timeout,
             )
-            prompt = response.text.strip()
+            prompt = response.choices[0].message.content or ""
+            prompt = prompt.strip()
             if not prompt:
-                raise GeminiServiceError("Gemini returned an empty prompt")
-            logger.debug("Gemini prompt received (len=%d)", len(prompt))
+                raise GroqServiceError("Groq returned an empty prompt")
+            logger.debug("Groq prompt received (len=%d)", len(prompt))
             return prompt
-        except GeminiServiceError:
+        except GroqServiceError:
             raise
         except Exception as exc:
-            raise GeminiServiceError(f"Gemini API error: {exc}") from exc
+            raise GroqServiceError(f"Groq API error: {exc}") from exc
 
     async def health_check(self) -> bool:
         try:

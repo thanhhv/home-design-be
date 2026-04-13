@@ -1,12 +1,12 @@
 from fastapi import Request
 
-from app.services.gemini import GeminiService
+from app.services.groq import GroqService
 from app.services.replicate import ReplicateService
 
 
-def get_gemini_service(request: Request) -> GeminiService:
-    """Retrieve the GeminiService singleton from app state."""
-    return request.app.state.gemini
+def get_groq_service(request: Request) -> GroqService:
+    """Retrieve the GroqService singleton from app state."""
+    return request.app.state.groq
 
 
 def get_replicate_service(request: Request) -> ReplicateService:

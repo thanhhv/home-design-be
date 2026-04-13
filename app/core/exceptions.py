@@ -10,8 +10,8 @@ class HomeDesignBaseError(Exception):
     """Base for all domain errors."""
 
 
-class GeminiServiceError(HomeDesignBaseError):
-    """Raised when the Gemini API call fails."""
+class GroqServiceError(HomeDesignBaseError):
+    """Raised when the Groq API call fails."""
 
 
 class ReplicateServiceError(HomeDesignBaseError):
@@ -19,12 +19,12 @@ class ReplicateServiceError(HomeDesignBaseError):
 
 
 def register_exception_handlers(app: FastAPI) -> None:
-    @app.exception_handler(GeminiServiceError)
-    async def gemini_error_handler(request: Request, exc: GeminiServiceError) -> JSONResponse:
-        logger.error("Gemini service error: %s", exc)
+    @app.exception_handler(GroqServiceError)
+    async def groq_error_handler(request: Request, exc: GroqServiceError) -> JSONResponse:
+        logger.error("Groq service error: %s", exc)
         return JSONResponse(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            content={"error": {"code": "GEMINI_ERROR", "message": str(exc)}},
+            content={"error": {"code": "GROQ_ERROR", "message": str(exc)}},
         )
 
     @app.exception_handler(ReplicateServiceError)
